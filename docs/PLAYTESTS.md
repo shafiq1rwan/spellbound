@@ -14,7 +14,7 @@ average session of **5 minutes or more** (Poki's own Player Fit exit criterion i
 | **v1.9.2** | Merged into `main` (16 November 2026): v1.9.1 plus the HUD kept clear of the phone camera and Poki's top-left button (seen in fullscreen on a Pixel 7a); top bar is now the WAVE | timer plate centred with the hearts under it, pause at the right. Also: the menu skull matches the other icons. Zip: `release/spellbound-arena-v1.9.2.zip`. Superseded by v1.9.3 |
 | **v1.7.8** | Player-fit done: 500 players, average 5:17. v1.9.x is built on it |
 | **v1.8.2** | Player-fit done: 500 players, average 4:50. Lost to v1.7.8, so v1.8.0–1.8.2 are **dropped** |
-| CrazyGames | Build added (commit `b0e855c`): `npm run release:crazygames`; see the README. Not submitted yet |
+| CrazyGames | **v1.10.1 submitted (16 December 2026)**, uploaded as the unzipped folder, with Progress Save set to the SDK's Data Module. Next: CrazyGames' review, then Basic Launch (no ads; 7–21 days, ending after at least 7 days and 500 plays). Their dashboard shows playtime, conversion and retention; there are no custom events. Build: `npm run release:crazygames` |
 | GitHub | `main` is at v1.10.1; each push to `main` redeploys the GitHub Pages site (Poki build) |
 
 **Web Fit Test (Poki):** about 10,000 players on poki.com over several days. Passing leads to the Final
