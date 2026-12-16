@@ -66,6 +66,7 @@ differences:
   dashboard has playtime, conversion and retention.
 - Local test: `npm run dev:crazygames` (on localhost the SDK shows placeholder ads), and
   `node tools/qa/crazygames.mjs` against a preview of the build.
+- Store covers (landscape, portrait, square) and preview videos are in `output/crazygames/`.
 
 ## Controls
 
