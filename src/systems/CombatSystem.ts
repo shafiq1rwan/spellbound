@@ -35,12 +35,13 @@ export class CombatSystem {
     const g = this.g;
     // off-screen enemies can't be hurt (they haven't "arrived" yet): see GameScene.visibleTargets
     if (!t.alive || !g.inView(t)) return { killed: false, amount: 0 };
-    // v1.10.0: the Fire Imp ignores Fire; the Shield Knight's shield takes a whole hit
+    // the Shield Knight's shield takes a whole hit; the Fire Imp takes half from Fire (v1.10.1; v1.10.0: none)
+    let resist = 1;
     if (t instanceof Enemy) {
-      if (t.def.immune && t.def.immune === o.element) { t.shrugOff(o.dx, o.dy); return { killed: false, amount: 0 }; }
       if (t.shield > 0) { t.breakShield(o.dx, o.dy); return { killed: false, amount: 0 }; }
+      if (t.def.resist?.element === o.element) { resist = t.def.resist.mult; t.resisted(); }
     }
-    let amount = base * g.spells.damageMult();
+    let amount = base * g.spells.damageMult() * resist;
     let shatter = false;
     // Spell combination: hitting a frozen enemy with fire/lightning/arcane shatters it for double damage
     if (t.frozen && !o.noShatter && o.element !== "ice") {

@@ -11,7 +11,9 @@ Changing the mix therefore never silently changes the difficulty.
   v1.10.0 adds one every couple of waves after that: Big Slime at 8, Fire Imp at 12, Bomb Beetle at 14,
   Shield Knight at 16; the introducing wave weights its monster 3 and opens with it, and from wave 17 each
   wave features one monster (weight x2.2). Pressure still counts HP, and a Big Slime counts with its three
-  slimes, so a new monster changes the mix, not the HP arriving per second.
+  slimes, so a new monster changes the mix, not the HP arriving per second. v1.10.1: the Fire Imp takes
+  half damage from Fire (was immune) and the Bomb Beetle's blast costs 1 heart (was 2): players quit in
+  those two waves in the v1.10.0 test.
 - **Endless (11+):** grows a gentler +15% per wave, with the Guardian boss every 10th wave.
 - **Boss waves:** the adds run at 30% of normal pressure, so the Guardian is the real threat.
 

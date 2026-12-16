@@ -1,6 +1,6 @@
 // Enemies: Forest Slime (hops), Shadow Bat (weaving flight), Cursed Skeleton (shuffle + telegraphed
 // lunge), Stone Golem (stomp + telegraphed slam), boss orbs. v1.10.0: Big Slime (splits), Fire Imp (keeps
-// its distance, throws a slow fireball, immune to Fire), Bomb Beetle (lights its fuse beside the wizard),
+// its distance, throws a slow fireball, resists Fire), Bomb Beetle (lights its fuse beside the wizard),
 // Shield Knight (a skeleton whose shield blocks one hit). Shared: spawn-in, hit reactions, knockback,
 // slow/freeze/stun, elite glow, unique deaths.
 import Phaser from "phaser";
@@ -71,7 +71,7 @@ export class Enemy implements Target {
   private hover = 0;
   /** hits the Shield Knight's shield still blocks */
   shield = 0;
-  private immuneTextAt = 0;
+  private resistTextAt = 0;
   /** what hurt the player, for orbs: the Guardian's or an imp's fireball */
   private orbTag = "boss-orb";
 
@@ -184,15 +184,13 @@ export class Enemy implements Target {
     else if (this.kind === "beetle") this.g.vfx.burst("dot", hx, hy, 3, { tint: 0x86e6d8 });
   }
 
-  /** v1.10.0 Fire Imp: a hit of the element it ignores. A nudge and "IMMUNE", no damage */
-  shrugOff(dx: number, dy: number) {
+  /** Fire Imp: a hit of the element it resists (the damage is reduced in CombatSystem). "RESIST", at most every 700 ms */
+  resisted() {
     if (!this.alive) return;
     const now = this.g.now;
-    this.push(dx, dy, 40);
-    this.flashUntil = now + 50;
-    if (now >= this.immuneTextAt) {
-      this.immuneTextAt = now + 700;
-      this.g.vfx.floatText(this.x, this.y - this.height - this.hover - 14, "IMMUNE", 0xffb066, 1, 700);
+    if (now >= this.resistTextAt) {
+      this.resistTextAt = now + 700;
+      this.g.vfx.floatText(this.x, this.y - this.height - this.hover - 14, "RESIST", 0xffb066, 1, 700);
       this.g.vfx.play("smoke", this.x, this.y - this.height - this.hover, { scale: 0.7 });
     }
   }
@@ -453,7 +451,7 @@ export class Enemy implements Target {
           } else if (this.state === "windup") {
             this.drawTelegraph();
             if (this.stateT >= (this.def.attackWindupMs ?? 600) * (this.elite ? 0.8 : 1)) {
-              if (dist <= 30 + w.radius) g.damagePlayer(this.def.attackDamage ?? 2, this.x, this.y, false, this.tag());
+              if (dist <= 30 + w.radius) g.damagePlayer(this.def.attackDamage ?? 1, this.x, this.y, false, this.tag());
               this.die();
               return;
             }

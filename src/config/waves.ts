@@ -54,7 +54,7 @@ const AUTHORED: Omit<WaveDef, "pressure">[] = [
 export const NEW_MONSTERS: Partial<Record<number, MobKind>> = { 8: "bigslime", 12: "imp", 14: "beetle", 16: "knight" };
 export const MONSTER_INFO: Partial<Record<MobKind, { name: string; tip: string }>> = {
   bigslime: { name: "BIG SLIME", tip: "Big Slimes split into three little slimes when popped!" },
-  imp: { name: "FIRE IMP", tip: "Fire can't hurt Fire Imps. Use Ice, Lightning or Arcane!" },
+  imp: { name: "FIRE IMP", tip: "Fire Imps resist Fire. Ice, Lightning and Arcane hit them hard!" },
   beetle: { name: "BOMB BEETLE", tip: "Pop Bomb Beetles early and they blast the monsters around them!" },
   knight: { name: "SHIELD KNIGHT", tip: "Shield Knights block the first hit. Break the shield, then strike!" },
 };

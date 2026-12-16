@@ -3,17 +3,19 @@
 What each Poki test measured, what changed because of it, and what to compare next. The goal is an
 average session of **5 minutes or more** (Poki's own Player Fit exit criterion is over 3 minutes).
 
-## Where things stand (25 November 2026)
+## Where things stand (16 December 2026)
 
 | Build | State |
 |---|---|
 | **v1.9.1** | Player-fit done: **500 gameplays, average 6:21**, the best so far (v1.7.8: 5:17). ****Web Fit Test: not passed** (see below) |
-| **v1.10.0** | Working copy, not committed: v1.9.3 plus **four late-wave monsters** so long runs keep changing: Big Slime (wave 8, splits into 3), Fire Imp (12, ranged, immune to Fire), Bomb Beetle (14, explodes beside the wizard; popped early it blasts its neighbours), Shield Knight (16, shield blocks one hit). Each arrives with `NEW: <NAME>` and a tip; from wave 17 each wave features a different monster. To test with the new thumbnail |
+| **v1.10.1** | **Next to upload** (Poki and CrazyGames): v1.10.0 with the two monsters players quit on made fairer: the **Fire Imp takes half damage from Fire** (was immune; shows RESIST) and the **Bomb Beetle's blast costs 1 heart** (was 2). The imp's tip now reads "Fire Imps resist Fire. Ice, Lightning and Arcane hit them hard!". Zips: `release/spellbound-arena-v1.10.1.zip` (Poki), `release/spellbound-arena-v1.10.1-crazygames.zip` |
+| **v1.10.0** | **Player-fit done: 500 gameplays, average 4:34** (v1.9.3: 5:36). Most of the drop was before wave 8, in code that didn't change (a weaker batch of players); the rest was players quitting, not dying, in the Fire Imp and Bomb Beetle waves (see below). Commit `2a2788a`: v1.9.3 plus **four late-wave monsters**: Big Slime (wave 8, splits into 3), Fire Imp (12, ranged, immune to Fire), Bomb Beetle (14, explodes beside the wizard for 2; popped early it blasts its neighbours), Shield Knight (16, shield blocks one hit), each with `NEW: <NAME>` and a tip; from wave 17 each wave features a different monster |
 | **v1.9.3** | **Player-fit done: 500 gameplays, average 5:36** (v1.9.1: 6:21); no errors, early game unchanged, fewer long sessions (see below). v1.9.2 plus the fix for a **freeze on the first level-up after TRY AGAIN** (in every build since v1.7.6, including v1.7.8 and v1.9.1 tested on Poki: any player who retried froze at their next level-up, which may have cut second runs and playtime short), a safety net so an error can never freeze the game again (reported as an `error` event), and the Settings TUTORIAL button removed. Zip: `release/spellbound-arena-v1.9.3.zip` |
 | **v1.9.2** | Merged into `main` (16 November 2026): v1.9.1 plus the HUD kept clear of the phone camera and Poki's top-left button (seen in fullscreen on a Pixel 7a); top bar is now the WAVE | timer plate centred with the hearts under it, pause at the right. Also: the menu skull matches the other icons. Zip: `release/spellbound-arena-v1.9.2.zip`. Superseded by v1.9.3 |
 | **v1.7.8** | Player-fit done: 500 players, average 5:17. v1.9.x is built on it |
 | **v1.8.2** | Player-fit done: 500 players, average 4:50. Lost to v1.7.8, so v1.8.0–1.8.2 are **dropped** |
-| GitHub | `main` is at v1.9.3 locally; each push to `main` redeploys the GitHub Pages site |
+| CrazyGames | Build added (commit `b0e855c`): `npm run release:crazygames`; see the README. Not submitted yet |
+| GitHub | `main` is at v1.10.1; each push to `main` redeploys the GitHub Pages site (Poki build) |
 
 **Web Fit Test (Poki):** about 10,000 players on poki.com over several days. Passing leads to the Final
 Poki Review; failing means back to playtesting and Player Fit, and the test can be requested again with a
@@ -136,6 +138,38 @@ More pressure in the first waves cost more players than the extra action gained.
 v1.8.0–1.8.2 and build on v1.7.8. Early-game difficulty is a strong lever, and it works in the
 direction of *easier*.
 
+### v1.10.0 player-fit (500 gameplays, average 4:34)
+
+v1.9.3 plus the four late-wave monsters. The tutorial and waves 1–7 are the same code as v1.9.3.
+
+| Metric | v1.9.3 | v1.10.0 | |
+|---|---|---|---|
+| Average playtime | 5:36 | **4:34** | ❌ |
+| `tutorial` `fail-1` | 50% | **60%** (292 of 486) | ⚠️ same tutorial |
+| Wave 1 completion | 85%, 22 deaths | **80%** (362 of 453), 28 deaths | ⚠️ same wave |
+| Wave 2 / 3 / 4 completion | 86% / 85% / 89% | 82% / 82% / 84% | ⚠️ same waves |
+| Survived 30 s / 60 s / 3 min | 80% / 70% / 45% | **73% / 60% / 33%** | ⚠️ before any new monster |
+| Survived 5 / 10 minutes | 31% / 13% | 22% / 7% | ❌ |
+| Wave 8, Big Slime intro | 83% (142 of 172), 7 deaths | **90%** (112 of 124), 0 deaths | ✅ |
+| Wave 12, Fire Imp intro | 94% (84 of 89) | **83%** (58 of 70), 1 death | ❌ |
+| Wave 14, Bomb Beetle intro | 96% (69 of 72) | **77%** (40 of 52), 1 death | ❌ |
+| Wave 16, Shield Knight intro | 90% (56 of 62) | 91% (31 of 34) | ➖ |
+| Waves 17–20 | 92–97% | 97–100% | ✅ |
+| Reached wave 16, of those at wave 11 | 60% | **40%** | ❌ |
+| Second run started | 19% | 20% (102 of 499) | ➖ |
+| TRY AGAIN, share of game overs | 60% | 71% (82 of 115) | ✅ |
+
+- **Most of the drop (roughly 50 of the 62 s) comes before wave 8**, in code that didn't change: more
+  tutorial fails, more wave-1 deaths, fewer players past 3 minutes. That's this batch of players, not the
+  build (v1.6.2's batch looked similar: 66% / 52% / 32% at 30 s / 60 s / 3 min).
+- **The rest (roughly 10 s) is the Fire Imp and Bomb Beetle waves.** They kill almost no one (`death`:
+  imp-fireball 1, beetle 0, big slime 0) but players **stop** there: 11 of 70 vanished in wave 12 and 9
+  of 52 in wave 14 without dying. Likely frustration: Fire is the most-upgraded spell (318 picks) and the
+  imp shrugged it off ("IMMUNE"), and the beetle's 2-heart blast. No `error` events, so not a crash.
+  **v1.10.1** makes both fairer.
+- The Big Slime and Shield Knight are fine; runs past wave 16 hold better than before.
+- Deaths: slime 59, bat 29, skeleton 25, boss beam 19, golem 3. REVIVE 12 of 115 game overs.
+
 ### v1.9.3 player-fit (500 gameplays, average 5:36)
 
 v1.9.1 plus the v1.9.2 HUD (plate centred, hearts under it, HUD clear of the camera on phones) and the
@@ -221,7 +255,8 @@ off by default (v1.9.1). The playtime-by-minute chart wasn't collected for this 
 | ~~1.8.0~~ | Enemies spawn on screen behind a 0.9 s portal, at least 140 px away (dropped) | in v1.8.2 |
 | ~~1.8.1~~ | Own spawn rift and level-up pillar (dropped) | in v1.8.2 |
 | ~~1.8.2~~ | More monsters at a time, from several directions at once (dropped) | Player-fit, 500 players: 4:50 |
-| 1.10.0 | New monsters every couple of waves after wave 6: Big Slime (8), Fire Imp (12), Bomb Beetle (14), Shield Knight (16), each introduced with a banner and a tip (`enemy` `new-*` events); endless waves feature a different monster each | Next to upload |
+| 1.10.1 | Fire Imp takes half damage from Fire (was immune), Bomb Beetle's blast 1 heart (was 2). Also the first CrazyGames build | Next to upload |
+| 1.10.0 | New monsters every couple of waves after wave 6: Big Slime (8), Fire Imp (12), Bomb Beetle (14), Shield Knight (16), each introduced with a banner and a tip (`enemy` `new-*` events); endless waves feature a different monster each | **Player-fit, 500 gameplays: 4:34** |
 | 1.9.3 | Fix: freeze on the first level-up after TRY AGAIN (since v1.7.6). Errors inside a frame no longer freeze the game and are reported (`error` event). Settings TUTORIAL button removed | **Player-fit, 500 gameplays: 5:36** |
 | 1.9.2 | Phones: HUD clear of the camera cut-out and Poki's top-left button; top bar: WAVE | timer plate centred, hearts under it, pause at the right (all devices) | On `main` |
 | 1.9.1 | Screen shake off by default (also full-screen flashes and hit-stop; Settings → SCREEN SHAKE turns it on). `settings` `screen-shake-on` shows how many turn it back on | **Player-fit, 500 gameplays: 6:21. Web Fit: C2P 62.6%, playtime 6:32 (minimum about 6:43), not passed** |

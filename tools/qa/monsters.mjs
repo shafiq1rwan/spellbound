@@ -1,6 +1,6 @@
 // QA (v1.10.0): the four late-wave monsters. Spawns each one next to the wizard and checks its rule:
-// Big Slime splits into 3 slimes, Fire Imp ignores Fire but not Lightning and throws a fireball, Shield
-// Knight's shield blocks one hit then breaks, Bomb Beetle blows up beside the wizard (2 hearts) and, popped
+// Big Slime splits into 3 slimes, Fire Imp takes half from Fire and full from Lightning and throws a fireball, Shield
+// Knight's shield blocks one hit then breaks, Bomb Beetle blows up beside the wizard (1 heart) and, popped
 // early, blasts the monsters around it. Also screenshots the line-up and the "NEW" wave banner + tip.
 //   QA_URL=http://localhost:5173/ node tools/qa/monsters.mjs [outDir]
 import { chromium } from "playwright-core";
@@ -50,13 +50,13 @@ r = await run(() => {
   for (const e of g.enemies) e.die();
   const e = g.spawner.spawnAt("imp", -40, -60, false, true);
   const hp0 = e.hp;
-  g.combat.damage(e, 50, { element: "fire", dx: 0, dy: -1, kb: 20, heavy: false });
+  g.combat.damage(e, 10, { element: "fire", dx: 0, dy: -1, kb: 20, heavy: false });
   const afterFire = e.hp;
   g.combat.damage(e, 10, { element: "bolt", dx: 0, dy: -1, kb: 5, heavy: false });
   return { hp0, afterFire, afterBolt: e.hp };
 });
-check("Fire Imp ignores Fire", r.afterFire === r.hp0, `${r.hp0} -> ${r.afterFire}`);
-check("Fire Imp is hurt by Lightning", r.afterBolt < r.afterFire, `-> ${r.afterBolt}`);
+check("Fire Imp takes half damage from Fire", r.hp0 - r.afterFire === 5, `${r.hp0} -> ${r.afterFire}`);
+check("Fire Imp takes full damage from Lightning", r.afterFire - r.afterBolt === 10, `-> ${r.afterBolt}`);
 
 // 3. the imp throws a fireball that reaches the wizard (and can be shot down)
 await run(() => { window.__hits.length = 0; });
@@ -79,7 +79,7 @@ check("Shield Knight blocks the first hit", r.after1.hp === r.hp0 && r.after1.sh
 check("Shield Knight shows the bare sprite", String(r.after1.anim).startsWith("knight_bare:"), r.after1.anim);
 check("Shield Knight takes the second hit", r.hp2 < r.hp0, `-> ${r.hp2}`);
 
-// 5. Bomb Beetle reaches the wizard and blows up: 2 hearts
+// 5. Bomb Beetle reaches the wizard and blows up: 1 heart
 await run(() => {
   const g = window.__game.scene.getScene("Game");
   for (const e of g.enemies) e.die();
@@ -88,7 +88,7 @@ await run(() => {
 });
 await p.waitForTimeout(4500);
 r = await run(() => ({ hits: window.__hits, alive: window.__beetle.alive }));
-check("Bomb Beetle explodes beside the wizard for 2", !r.alive && r.hits.some((h) => h.src === "beetle" && h.n === 2), JSON.stringify(r.hits));
+check("Bomb Beetle explodes beside the wizard for 1", !r.alive && r.hits.some((h) => h.src === "beetle" && h.n === 1), JSON.stringify(r.hits));
 
 // 6. a popped beetle blasts the monsters around it, not the wizard
 r = await run(async () => {

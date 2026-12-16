@@ -1,7 +1,7 @@
-// Upload zip: dist/ (index.html at the zip root) to release/spellbound-arena-v<version>.zip, or
+// Upload zip and folder: dist/ (index.html at the zip root) to release/spellbound-arena-v<version>.zip, or
 // spellbound-arena-v<version>-<suffix>.zip with an argument (`crazygames`). Run through `npm run release` /
 // `npm run release:crazygames`, which build first. No dependencies: a plain zip writer on node:zlib.
-import { readFileSync, readdirSync, statSync, mkdirSync, writeFileSync } from "node:fs";
+import { readFileSync, readdirSync, statSync, mkdirSync, writeFileSync, cpSync, rmSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { deflateRawSync, crc32 } from "node:zlib";
 
@@ -52,3 +52,8 @@ const suffix = process.argv[2] ? `-${process.argv[2]}` : "";
 const out = join(root, "release", `${name}-v${version}${suffix}.zip`);
 writeFileSync(out, Buffer.concat([...local, cd, end]));
 console.log(`${relative(root, out)}: ${files.length} files, ${(statSync(out).size / 1024).toFixed(0)} KB`);
+// the same files unzipped, for portals that take a folder (CrazyGames)
+const folder = out.replace(/\.zip$/, "");
+rmSync(folder, { recursive: true, force: true });
+cpSync(dist, folder, { recursive: true });
+console.log(`${relative(root, folder)}${sep}: same files, unzipped`);
