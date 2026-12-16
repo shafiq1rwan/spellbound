@@ -1,3 +1,6 @@
+/** this build targets CrazyGames (`--mode crazygames`), not Poki */
+export const IS_CRAZYGAMES = import.meta.env.VITE_PLATFORM === "crazygames";
+
 // Global tuning. Everything a designer is likely to tweak lives in src/config/*.
 export const GAME = {
   /** target art-pixels across the shorter screen side; pixel scale = round(shortSide / this) */

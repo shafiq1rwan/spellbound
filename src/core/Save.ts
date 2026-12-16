@@ -1,4 +1,7 @@
-// SaveManager: localStorage with graceful fallback (private mode / blocked storage).
+// SaveManager: localStorage with graceful fallback (private mode / blocked storage). On CrazyGames the SDK's
+// data module replaces localStorage once the SDK is ready (useStore), so progress follows the player's account.
+export interface Store { getItem(k: string): string | null; setItem(k: string, v: string): void }
+const local: Store = { getItem: (k) => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) };
 export interface Settings {
   sfx: number;
   music: number;
@@ -26,10 +29,25 @@ const DEFAULTS: SaveData = {
 
 class SaveManager {
   data: SaveData = structuredClone(DEFAULTS);
+  private store: Store = local;
+
+  /** switch to another store and reload from it; the first time, it gets a copy of this browser's save */
+  useStore(s: Store) {
+    try {
+      if (s.getItem(KEY) == null) {
+        const prev = local.getItem(KEY);
+        if (prev) s.setItem(KEY, prev);
+      }
+    } catch {
+      return; // e.g. CrazyGames' data module switched off: stay on localStorage
+    }
+    this.store = s;
+    this.load();
+  }
 
   load() {
     try {
-      const raw = localStorage.getItem(KEY);
+      const raw = this.store.getItem(KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
         this.data = { ...structuredClone(DEFAULTS), ...parsed, settings: { ...DEFAULTS.settings, ...(parsed.settings ?? {}) } };
@@ -40,7 +58,7 @@ class SaveManager {
     return this.data;
   }
   save() {
-    try { localStorage.setItem(KEY, JSON.stringify(this.data)); } catch { /* storage unavailable: keep in memory */ }
+    try { this.store.setItem(KEY, JSON.stringify(this.data)); } catch { /* storage unavailable: keep in memory */ }
   }
   get settings() {
     return this.data.settings;

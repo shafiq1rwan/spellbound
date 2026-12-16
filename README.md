@@ -48,6 +48,25 @@ Requires Node 22.18+ (the art tools and tests use Node's native TypeScript strip
 `release/spellbound-arena-v<version>.zip` (version from `package.json`, `index.html` at the zip root).
 All paths are relative (`base: "./"`).
 
+**Upload to CrazyGames.** Run `npm run release:crazygames`. It builds with `--mode crazygames`
+(`.env.crazygames`) and writes `release/spellbound-arena-v<version>-crazygames.zip`. The game calls
+`Platform.*` (`src/core/Platform.ts`), which is the Poki adapter (`src/core/Poki.ts`) or the CrazyGames one
+(`src/core/CrazyGames.ts`, HTML5 SDK v3); the other platform's code is left out of the bundle. CrazyGames
+differences:
+- The SDK is a script tag at the top of `index.html` (added by `vite.config.ts`), as CrazyGames asks.
+- Progress is saved in the SDK's data module (a browser save is copied in the first time). Turn on
+  **Progress Save** when submitting, or the game falls back to the browser save.
+- New players (tutorial not finished) skip the menu and land straight in the tutorial run, as CrazyGames
+  asks; returning players open on the menu (`PreloadScene`).
+- The platform's mute setting mutes the game; beating the Guardian calls `happytime()`.
+- A game-over screen that offers the rewarded REVIVE doesn't also show a midgame ad on TRY AGAIN
+  (CrazyGames: a rewarded continue or a midgame ad, not both). Ads are off during Basic Launch: the first
+  REVIVE then gets no video and the button is hidden for the rest of the session.
+- No Poki corner button, so the top bar uses the full width on phones. No custom analytics: CrazyGames'
+  dashboard has playtime, conversion and retention.
+- Local test: `npm run dev:crazygames` (on localhost the SDK shows placeholder ads), and
+  `node tools/qa/crazygames.mjs` against a preview of the build.
+
 ## Controls
 
 - **Mobile:** touch, drag and release anywhere on the arena. Tap a rune slot to see how to draw it.
@@ -157,4 +176,6 @@ ideas on hold are in `ROADMAP.md`.
 The build loads only its own files. The single external dependency is the **Poki SDK**
 (`https://game-cdn.poki.com/scripts/v2/poki-sdk.js`, `src/core/Poki.ts`), which Poki requires; it in turn
 loads Poki's ad and measurement services (Google ad and IMA domains, poki.io/poki-cdn.com). Building
-with `VITE_POKI=off` skips it, and then nothing external is requested.
+with `VITE_POKI=off` skips it, and then nothing external is requested. The CrazyGames build loads the
+**CrazyGames SDK** (`https://sdk.crazygames.com/crazygames-sdk-v3.js`) instead, and through it CrazyGames' ad
+services.

@@ -3,7 +3,7 @@
 // versions; "start"/"complete"/"fail" form progress funnels, "visible"/"interact" form interaction
 // funnels, any other action reports the % of gameplays that reached it.
 // Milestones are de-duplicated per run (or per session) so those percentages stay meaningful.
-import { Poki } from "./Poki";
+import { Platform } from "./Platform";
 
 export type Once = "run" | "session" | false;
 export interface TrackedEvent { t: number; category: string; what: string; action: string }
@@ -39,7 +39,7 @@ class AnalyticsManager {
     this.log.push({ t: Math.round(performance.now()), category: c, what: w, action: a });
     if (this.log.length > 300) this.log.shift();
     if (import.meta.env.DEV) console.debug("[analytics]", c, w, a);
-    Poki.measure(c, w, a);
+    Platform.measure(c, w, a);
   }
 
   /** helpers for capped numeric "what" values (keeps the value set small and stable) */

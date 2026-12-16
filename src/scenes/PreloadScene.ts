@@ -2,7 +2,9 @@ import Phaser from "phaser";
 import { Layout } from "../core/Layout";
 import { createAnims, decodeBundle, queueAssets, setManifest, type Manifest } from "../core/assets";
 import { Audio } from "../core/Audio";
-import { Poki } from "../core/Poki";
+import { Platform } from "../core/Platform";
+import { Save } from "../core/Save";
+import { IS_CRAZYGAMES } from "../config/game";
 import { idealGlyph, type RuneName } from "../rune/RuneRecognizer";
 import { strokeSegments } from "../ui/stroke";
 import { loadReadableFont } from "../ui/widgets";
@@ -94,10 +96,12 @@ export class PreloadScene extends Phaser.Scene {
     performance.mark("sb:animsDone");
     Audio.init();
     performance.mark("sb:audioDone");
-    await Poki.start();
+    await Platform.start();
     performance.mark("sb:pokiDone");
     await this.fontReady;
-    Poki.loadingFinished();
-    this.scene.start("Menu");
+    Platform.loadingFinished();
+    // CrazyGames asks that new players land straight in gameplay: until the tutorial is done the game opens on
+    // the tutorial run (the save comes from the SDK, ready since Platform.start()); returning players get the menu
+    this.scene.start(IS_CRAZYGAMES && !Save.data.tutorialDone ? "Game" : "Menu");
   }
 }

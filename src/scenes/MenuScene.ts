@@ -2,7 +2,7 @@ import Phaser from "phaser";
 import { Layout } from "../core/Layout";
 import { Audio } from "../core/Audio";
 import { Save, fmtTime } from "../core/Save";
-import { Poki } from "../core/Poki";
+import { Platform } from "../core/Platform";
 import { Analytics } from "../core/Analytics";
 import { PAL, ELEMENT_COLORS, type Element } from "../config/palette";
 import { VFXManager, DEPTH } from "../systems/VFXManager";
@@ -120,7 +120,7 @@ export class MenuScene extends Phaser.Scene {
     Analytics.track("menu", "play", "interact");
     Audio.unlock();
     Audio.play("ui_select");
-    if (Save.data.runs > 0) await Poki.commercialBreak();
+    if (Save.data.runs > 0) await Platform.commercialBreak();
     this.cameras.main.fadeOut(180, 11, 12, 30);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start("Game"));
   }

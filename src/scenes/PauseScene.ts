@@ -1,6 +1,6 @@
 import Phaser from "phaser";
 import { Layout } from "../core/Layout";
-import { Poki } from "../core/Poki";
+import { Platform } from "../core/Platform";
 import { Analytics } from "../core/Analytics";
 import { PAL } from "../config/palette";
 import { SPELLS, SPELL_ORDER } from "../config/spells";
@@ -54,7 +54,7 @@ export class PauseScene extends Phaser.Scene {
     this.scene.stop();
     this.scene.resume("Game");
     (this.scene.get("Game") as GameScene).restoreOverlays();
-    Poki.gameplayStart();
+    Platform.gameplayStart();
   }
   private quit() {
     const g = this.scene.get("Game") as GameScene;

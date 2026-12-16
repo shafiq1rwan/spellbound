@@ -2,7 +2,7 @@ import Phaser from "phaser";
 import { Layout } from "./core/Layout";
 import { Save } from "./core/Save";
 import { Audio } from "./core/Audio";
-import { Poki } from "./core/Poki";
+import { Platform } from "./core/Platform";
 import { Analytics } from "./core/Analytics";
 import { BootScene } from "./scenes/BootScene";
 import { PreloadScene } from "./scenes/PreloadScene";
@@ -20,8 +20,8 @@ Save.load();
 Audio.setVolumes(Save.settings.sfx, Save.settings.music);
 Layout.compute();
 
-// Poki: init before loading assets (resolves even when the SDK is unavailable)
-Poki.start();
+// portal SDK (Poki or CrazyGames): init before loading assets (resolves even when the SDK is unavailable)
+Platform.start();
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -62,7 +62,7 @@ document.addEventListener("touchmove", (e) => e.preventDefault(), { passive: fal
 document.addEventListener("gesturestart", (e) => e.preventDefault());
 
 // handles for QA scripts (tools/qa)
-Object.assign(window as unknown as Record<string, unknown>, { __game: game, __audio: Audio, __analytics: Analytics, __bus: bus });
+Object.assign(window as unknown as Record<string, unknown>, { __game: game, __audio: Audio, __analytics: Analytics, __bus: bus, __platform: Platform });
 
 // Safety net: Phaser schedules the next frame only after the current one returns, so an uncaught error in
 // any update froze the whole game on its last image (seen in v1.9.1 on a level-up after TRY AGAIN). Catch it

@@ -1,10 +1,11 @@
 import Phaser from "phaser";
 import { Layout } from "../core/Layout";
 import { Audio } from "../core/Audio";
-import { Poki } from "../core/Poki";
+import { Platform } from "../core/Platform";
 import { Analytics } from "../core/Analytics";
 import { Save, fmtTime } from "../core/Save";
 import { PAL } from "../config/palette";
+import { IS_CRAZYGAMES } from "../config/game";
 import { Button, UI, panelBox, txt } from "../ui/widgets";
 import type { GameScene } from "./GameScene";
 
@@ -13,6 +14,8 @@ interface Data { kills: number; score: number; timeMs: number; wave: number; cas
 export class GameOverScene extends Phaser.Scene {
   private busy = false;
   private btns: Button[] = [];
+  /** a rewarded REVIVE was on this screen */
+  private offeredRevive = false;
   constructor() {
     super("GameOver");
   }
@@ -26,6 +29,7 @@ export class GameOverScene extends Phaser.Scene {
     this.scene.stop("Tutorial");
     const g = this.scene.get("Game") as GameScene;
     const canRevive = !!d.canRevive;
+    this.offeredRevive = canRevive;
     if (!canRevive) g.endRun();
     // dramatic magical fade: purple veil + rising motes
     const veil = this.add.rectangle(0, 0, W, H, 0x0b0820, 0).setOrigin(0).setInteractive();
@@ -99,7 +103,7 @@ export class GameOverScene extends Phaser.Scene {
     this.busy = true;
     Analytics.track("revive", "offer", "interact");
     this.btns.forEach((b) => b.setEnabled(false));
-    const ok = await Poki.rewardedBreak();
+    const ok = await Platform.rewardedBreak();
     if (!ok) {
       // no video, no reward (Poki shows its own ad-blocker messaging); the other choices stay
       btn.setVisible(false);
@@ -116,7 +120,8 @@ export class GameOverScene extends Phaser.Scene {
     (this.scene.get("Game") as GameScene).endRun();
     Analytics.track("gameover", "retry", "interact");
     Audio.play("ui_select");
-    await Poki.commercialBreak();
+    // CrazyGames' ad rules: one break may offer a rewarded continue OR a midgame ad before restarting, not both
+    if (!(IS_CRAZYGAMES && this.offeredRevive)) await Platform.commercialBreak();
     this.scene.stop("HUD");
     this.scene.stop("Game");
     this.scene.start("Game");

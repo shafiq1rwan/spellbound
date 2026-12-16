@@ -1,5 +1,6 @@
-// Poki upload: zips dist/ (index.html at the zip root) to release/spellbound-arena-v<version>.zip.
-// Run through `npm run release`, which builds first. No dependencies: a plain zip writer on node:zlib.
+// Upload zip: dist/ (index.html at the zip root) to release/spellbound-arena-v<version>.zip, or
+// spellbound-arena-v<version>-<suffix>.zip with an argument (`crazygames`). Run through `npm run release` /
+// `npm run release:crazygames`, which build first. No dependencies: a plain zip writer on node:zlib.
 import { readFileSync, readdirSync, statSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { deflateRawSync, crc32 } from "node:zlib";
@@ -47,6 +48,7 @@ const end = Buffer.alloc(22);
 end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(files.length, 8); end.writeUInt16LE(files.length, 10);
 end.writeUInt32LE(cd.length, 12); end.writeUInt32LE(offset, 16);
 mkdirSync(join(root, "release"), { recursive: true });
-const out = join(root, "release", `${name}-v${version}.zip`);
+const suffix = process.argv[2] ? `-${process.argv[2]}` : "";
+const out = join(root, "release", `${name}-v${version}${suffix}.zip`);
 writeFileSync(out, Buffer.concat([...local, cd, end]));
 console.log(`${relative(root, out)}: ${files.length} files, ${(statSync(out).size / 1024).toFixed(0)} KB`);

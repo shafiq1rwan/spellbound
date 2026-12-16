@@ -8,7 +8,7 @@ import { RUNE_TO_SPELL, SPELLS, SPELL_ORDER } from "../config/spells";
 import { Layout } from "../core/Layout";
 import { Audio } from "../core/Audio";
 import { Save } from "../core/Save";
-import { Poki } from "../core/Poki";
+import { Platform } from "../core/Platform";
 import { bus, EV } from "../core/bus";
 import { Analytics, cap } from "../core/Analytics";
 import { Wizard } from "../entities/Wizard";
@@ -136,7 +136,7 @@ export class GameScene extends Phaser.Scene {
       Analytics.track("tutorial", "intro", "start", "run");
       this.scene.launch("Tutorial");
     } else this.time.delayedCall(700, () => this.spawner.startWave(1));
-    Poki.gameplayStart();
+    Platform.gameplayStart();
     cam.fadeIn(200, 11, 12, 30);
   }
 
@@ -445,7 +445,7 @@ export class GameScene extends Phaser.Scene {
     this.input2.abort();
     this.suspendOverlays();
     this.scene.pause();
-    Poki.gameplayStop();
+    Platform.gameplayStop();
     this.scene.launch("Pause");
   }
   private onHidden() {
@@ -501,7 +501,7 @@ export class GameScene extends Phaser.Scene {
         this.levelingUp = false;
         return;
       }
-      Poki.gameplayStop();
+      Platform.gameplayStop();
       this.suspendOverlays();
       bus.emit(EV.CLEAR_TEXT); // no banner or hint showing through behind "LEVEL UP!"
       this.scene.pause();
@@ -514,7 +514,7 @@ export class GameScene extends Phaser.Scene {
     this.levelingUp = false;
     this.scene.resume();
     this.restoreOverlays();
-    Poki.gameplayStart();
+    Platform.gameplayStart();
     bus.emit(EV.COOLDOWNS);
   }
 
@@ -522,7 +522,7 @@ export class GameScene extends Phaser.Scene {
     this.over = true;
     Analytics.track("death", this.lastHurtBy, "reached");
     this.input2.abort();
-    Poki.gameplayStop();
+    Platform.gameplayStop();
     this.slowmo = 0.35;
     this.setTimeFrozen(false);
     this.tweens.timeScale = this.time.timeScale = this.anims.globalTimeScale = 0.35;
@@ -536,7 +536,7 @@ export class GameScene extends Phaser.Scene {
     this.wizard.die(() => {
       Audio.play("gameover");
       const beat = Save.submitRun({ timeMs: this.stats.timeMs, wave: this.wave, kills: this.stats.kills, score: this.stats.score });
-      this.scene.launch("GameOver", { ...this.stats, wave: this.wave, beat, canRevive: !this.reviveUsed && Poki.rewardedAvailable() });
+      this.scene.launch("GameOver", { ...this.stats, wave: this.wave, beat, canRevive: !this.reviveUsed && Platform.rewardedAvailable() });
     });
   }
 
@@ -582,7 +582,7 @@ export class GameScene extends Phaser.Scene {
     }
     this.scene.setVisible(true, "HUD");
     Audio.startMusic();
-    Poki.gameplayStart();
+    Platform.gameplayStart();
     Analytics.track("revive", "granted", "reached");
   }
 

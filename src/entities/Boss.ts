@@ -7,6 +7,7 @@ import { PAL } from "../config/palette";
 import { Audio } from "../core/Audio";
 import { bus, EV } from "../core/bus";
 import { Analytics } from "../core/Analytics";
+import { Platform } from "../core/Platform";
 import { DEPTH } from "../systems/VFXManager";
 import { Enemy, type Target } from "./Enemy";
 import type { GameScene } from "../scenes/GameScene";
@@ -232,6 +233,7 @@ export class Boss implements Target {
     const g = this.g;
     this.line.clear();
     bus.emit(EV.BOSS_HP, null, "");
+    Platform.happytime();
     Audio.play("boss_roar", { rate: 0.8 });
     g.hitstop(120);
     for (let i = 0; i < 9; i++) {

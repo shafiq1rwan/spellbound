@@ -7,11 +7,13 @@
   "scripts": {
     "art": "node tools/art/build.mjs",
     "dev": "vite",
+    "dev:crazygames": "vite --mode crazygames",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "node --test \"tests/*.test.ts\"",
-    "release": "npm run build && node tools/release/zip.mjs"
+    "release": "npm run build && node tools/release/zip.mjs",
+    "release:crazygames": "tsc --noEmit && vite build --mode crazygames && node tools/release/zip.mjs crazygames"
   },
   "dependencies": {
     "phaser": "3.90.0"

@@ -1,6 +1,6 @@
 // ResponsiveLayoutManager: one integer pixel scale S shared by the world camera and UI so every
 // art pixel is S device pixels everywhere. UI scenes lay out in "art pixel" units (w x h).
-import { GAME } from "../config/game";
+import { GAME, IS_CRAZYGAMES } from "../config/game";
 
 export interface Insets { top: number; right: number; bottom: number; left: number }
 
@@ -44,7 +44,7 @@ class LayoutManager {
       };
     }
     const touch = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
-    this.pokiLeft = touch ? Math.ceil(GAME.mobile.pokiButtonCss * (this.dpr / this.S)) : 0;
+    this.pokiLeft = touch && !IS_CRAZYGAMES ? Math.ceil(GAME.mobile.pokiButtonCss * (this.dpr / this.S)) : 0;
     if (touch) {
       const k = this.dpr / this.S, M = GAME.mobile, cut = Math.ceil(M.cutoutCss * k);
       if (this.portrait) this.safe.top = Math.max(this.safe.top, cut);

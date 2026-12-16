@@ -112,6 +112,8 @@ class PokiAdapter {
     this.playing = false;
     try { this.sdk()?.gameplayStop(); } catch { /* ignore */ }
   }
+  /** CrazyGames-only celebration call; Poki has no equivalent */
+  happytime() {}
   /** can a rewarded ad be offered right now? (dev builds simulate one so the flow can be tested) */
   rewardedAvailable() {
     return !!this.sdk() || import.meta.env.DEV;
